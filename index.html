@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BMI Calculator</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0;
+        padding: 20px;
+      }
+
+      .container {
+        background-color: white;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        max-width: 500px;
+        width: 100%;
+      }
+
+      h1 {
+        text-align: center;
+        color: #667eea;
+        margin-bottom: 30px;
+      }
+
+      .input-group {
+        margin-bottom: 20px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: #333;
+        font-weight: bold;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 16px;
+        box-sizing: border-box;
+        transition: border-color 0.3s;
+      }
+
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      .gender-buttons {
+        display: flex;
+        gap: 10px;
+      }
+
+      .gender-btn {
+        flex: 1;
+        padding: 12px;
+        border: 2px solid #ddd;
+        background-color: white;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: all 0.3s;
+      }
+
+      .gender-btn:hover {
+        border-color: #667eea;
+      }
+
+      .gender-btn.active {
+        background-color: #667eea;
+        color: white;
+        border-color: #667eea;
+      }
+
+      button {
+        width: 100%;
+        padding: 15px;
+        background-color: #667eea;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 10px;
+        transition: background-color 0.3s;
+      }
+
+      button:hover {
+        background-color: #5568d3;
+      }
+
+      #result {
+        margin-top: 30px;
+        padding: 20px;
+        border-radius: 10px;
+        display: none;
+      }
+
+      .bmi-value {
+        font-size: 48px;
+        font-weight: bold;
+        text-align: center;
+        margin: 20px 0;
+      }
+
+      .category {
+        font-size: 24px;
+        text-align: center;
+        margin-bottom: 20px;
+        font-weight: bold;
+      }
+
+      .advice {
+        background-color: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+        border-left: 4px solid #667eea;
+      }
+
+      .underweight {
+        background-color: #e3f2fd;
+        color: #1565c0;
+      }
+
+      .normal {
+        background-color: #e8f5e9;
+        color: #2e7d32;
+      }
+
+      .overweight {
+        background-color: #fff3e0;
+        color: #ef6c00;
+      }
+
+      .obese {
+        background-color: #ffebee;
+        color: #c62828;
+      }
+
+      .weight-goal {
+        font-size: 20px;
+        text-align: center;
+        padding: 15px;
+        background-color: #fff9c4;
+        border-radius: 8px;
+        margin: 15px 0;
+        font-weight: bold;
+      }
+
+      .info-box {
+        background-color: #e3f2fd;
+        padding: 12px;
+        border-radius: 8px;
+        margin-top: 10px;
+        font-size: 14px;
+        border-left: 4px solid #2196f3;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>💪 BMI Calculator</h1>
+
+      <div class="input-group">
+        <label>Gender:</label>
+        <div class="gender-buttons">
+          <button
+            type="button"
+            class="gender-btn"
+            onclick="selectGender('male')"
+            id="maleBtn"
+          >
+            👨 Male
+          </button>
+          <button
+            type="button"
+            class="gender-btn"
+            onclick="selectGender('female')"
+            id="femaleBtn"
+          >
+            👩 Female
+          </button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Age (years):</label>
+        <input
+          type="number"
+          id="age"
+          placeholder="Enter your age"
+          min="2"
+          max="120"
+        />
+      </div>
+
+      <div class="input-group">
+        <label>Weight (kg):</label>
+        <input
+          type="number"
+          id="weight"
+          placeholder="Enter your weight in kg"
+          step="0.1"
+        />
+      </div>
+
+      <div class="input-group">
+        <label>Height (cm):</label>
+        <input
+          type="number"
+          id="height"
+          placeholder="Enter your height in cm"
+          step="0.1"
+        />
+      </div>
+
+      <button onclick="calculateBMI()">Calculate BMI</button>
+      <button onclick="resetCalculator()" style="background-color: #95a5a6">
+        Reset
+      </button>
+
+      <div id="result"></div>
+    </div>
+
+    <script>
+      let selectedGender = "";
+
+      function selectGender(gender) {
+        selectedGender = gender;
+
+        // Update button styles
+        document.getElementById("maleBtn").classList.remove("active");
+        document.getElementById("femaleBtn").classList.remove("active");
+
+        if (gender === "male") {
+          document.getElementById("maleBtn").classList.add("active");
+        } else {
+          document.getElementById("femaleBtn").classList.add("active");
+        }
+      }
+
+      function calculateBMI() {
+        // Get input values
+        let weight = parseFloat(document.getElementById("weight").value);
+        let height = parseFloat(document.getElementById("height").value);
+        let age = parseInt(document.getElementById("age").value);
+        let result = document.getElementById("result");
+
+        // Validation
+        if (!selectedGender) {
+          alert("Please select your gender!");
+          return;
+        }
+        if (!age || age < 2 || age > 120) {
+          alert("Please enter a valid age!");
+          return;
+        }
+        if (!weight || !height || weight <= 0 || height <= 0) {
+          alert("Please enter valid weight and height!");
+          return;
+        }
+
+        // Convert height from cm to meters
+        let heightInMeters = height / 100;
+
+        // Calculate BMI
+        let bmi = weight / (heightInMeters * heightInMeters);
+        bmi = bmi.toFixed(1);
+
+        // Determine BMI ranges based on age and gender
+        let minHealthyBMI, maxHealthyBMI;
+
+        if (age < 18) {
+          // For children/teens, use standard ranges (should use growth charts in reality)
+          minHealthyBMI = 18.5;
+          maxHealthyBMI = 24.9;
+        } else if (age >= 65) {
+          // Older adults - slightly higher BMI is acceptable
+          minHealthyBMI = 22;
+          maxHealthyBMI = 27;
+        } else {
+          // Adults (18-64)
+          minHealthyBMI = 18.5;
+          maxHealthyBMI = 24.9;
+        }
+
+        // Calculate healthy weight range
+        let minHealthyWeight =
+          minHealthyBMI * (heightInMeters * heightInMeters);
+        let maxHealthyWeight =
+          maxHealthyBMI * (heightInMeters * heightInMeters);
+
+        // Gender-specific ideal weight (middle of healthy range)
+        let idealWeight;
+        if (selectedGender === "male") {
+          // Men typically have more muscle mass
+          idealWeight =
+            maxHealthyWeight - (maxHealthyWeight - minHealthyWeight) * 0.3;
+        } else {
+          // Women typically have lower muscle mass
+          idealWeight =
+            maxHealthyWeight - (maxHealthyWeight - minHealthyWeight) * 0.5;
+        }
+
+        // Determine category
+        let category = "";
+        let colorClass = "";
+        let advice = "";
+        let weightGoal = "";
+        let genderNote = "";
+
+        if (bmi < minHealthyBMI) {
+          category = "Underweight";
+          colorClass = "underweight";
+          let weightToGain = (idealWeight - weight).toFixed(1);
+
+          if (selectedGender === "male") {
+            advice =
+              "Focus on strength training and eating more protein to build muscle mass.";
+            genderNote =
+              "Men should aim to gain lean muscle mass for optimal health.";
+          } else {
+            advice = "Focus on balanced nutrition and gradual weight gain.";
+            genderNote = "Women need adequate body fat for hormonal health.";
+          }
+
+          weightGoal = `<div class="weight-goal">🎯 Gain ${weightToGain} kg to reach ideal weight (${idealWeight.toFixed(
+            1
+          )} kg)</div>`;
+        } else if (bmi >= minHealthyBMI && bmi <= maxHealthyBMI) {
+          category = "Normal Weight";
+          colorClass = "normal";
+          advice =
+            "Great! You have a healthy weight. Keep it up with regular exercise and balanced diet!";
+
+          if (selectedGender === "male") {
+            genderNote = "Maintain muscle mass through strength training.";
+          } else {
+            genderNote = "Maintain bone health with weight-bearing exercises.";
+          }
+
+          weightGoal = `<div class="weight-goal">✅ You are in the healthy weight range!</div>`;
+        } else if (bmi > maxHealthyBMI && bmi < 30) {
+          category = "Overweight";
+          colorClass = "overweight";
+          let weightToLose = (weight - idealWeight).toFixed(1);
+
+          if (selectedGender === "male") {
+            advice =
+              "Focus on cardio and strength training. Men tend to carry weight around the belly (higher health risk).";
+            genderNote =
+              "Visceral fat (belly fat) in men increases heart disease risk.";
+          } else {
+            advice =
+              "Combine cardio with strength training. Women tend to carry weight in hips/thighs (lower risk).";
+            genderNote =
+              "Hip and thigh fat in women is less risky than belly fat.";
+          }
+
+          weightGoal = `<div class="weight-goal">🎯 Lose ${weightToLose} kg to reach ideal weight (${idealWeight.toFixed(
+            1
+          )} kg)</div>`;
+        } else {
+          category = "Obese";
+          colorClass = "obese";
+          let weightToLose = (weight - idealWeight).toFixed(1);
+
+          advice =
+            "Consult a doctor or nutritionist for a personalized weight loss plan. Start with small, sustainable changes.";
+
+          if (selectedGender === "male") {
+            genderNote =
+              "Men have higher obesity-related health risks. Focus on reducing belly fat.";
+          } else {
+            genderNote =
+              "Women should focus on overall fat reduction and maintaining hormonal balance.";
+          }
+
+          weightGoal = `<div class="weight-goal">🎯 Lose ${weightToLose} kg to reach ideal weight (${idealWeight.toFixed(
+            1
+          )} kg)</div>`;
+        }
+
+        // Age-specific note
+        let ageNote = "";
+        if (age < 18) {
+          ageNote =
+            '<div class="info-box">📌 <b>Note for teens:</b> Your body is still growing. Consult a doctor before starting any diet.</div>';
+        } else if (age >= 65) {
+          ageNote =
+            '<div class="info-box">📌 <b>Note for seniors:</b> Slightly higher BMI (22-27) is healthy for older adults and associated with better health outcomes.</div>';
+        }
+
+        // Display result
+        result.style.display = "block";
+        result.className = colorClass;
+        result.innerHTML = `
+                <div class="bmi-value">${bmi}</div>
+                <div class="category">${category}</div>
+                ${weightGoal}
+                <div class="advice">
+                    <strong>📋 Personalized Advice:</strong><br>
+                    ${advice}
+                    <br><br>
+                    <strong>💡 ${
+                      selectedGender === "male" ? "Male" : "Female"
+                    } Specific:</strong><br>
+                    ${genderNote}
+                    <br><br>
+                    <strong>Healthy BMI Range (Age ${age}):</strong> ${minHealthyBMI} - ${maxHealthyBMI}<br>
+                    <strong>Your Healthy Weight Range:</strong> ${minHealthyWeight.toFixed(
+                      1
+                    )} - ${maxHealthyWeight.toFixed(1)} kg<br>
+                    <strong>Your Ideal Weight:</strong> ${idealWeight.toFixed(
+                      1
+                    )} kg
+                </div>
+                ${ageNote}
+            `;
+      }
+
+      function resetCalculator() {
+        document.getElementById("weight").value = "";
+        document.getElementById("height").value = "";
+        document.getElementById("age").value = "";
+        document.getElementById("result").style.display = "none";
+        document.getElementById("maleBtn").classList.remove("active");
+        document.getElementById("femaleBtn").classList.remove("active");
+        selectedGender = "";
+      }
+
+      // Allow Enter key to calculate
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          calculateBMI();
+        }
+      });
+    </script>
+  </body>
+</html>
